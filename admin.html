@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — SPFC Histórico</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --red:#CC0000;--red2:#8B0000;--gold:#C8A84B;
+  --bg:#0A0A0A;--bg2:#111;--bg3:#191919;--bg4:#222;
+  --border:#2a2a2a;--border2:#333;
+  --txt:#F0EBE3;--txt2:#AAA;--txt3:#666;
+  --green:#22c55e;--yellow:#f59e0b;
+}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;min-height:100vh}
+
+/* ── LOGIN ── */
+#loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.login-box{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:40px;width:100%;max-width:380px;text-align:center}
+.login-logo{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--red);margin-bottom:4px}
+.login-sub{font-size:12px;letter-spacing:3px;color:var(--txt3);margin-bottom:32px}
+.login-input{width:100%;padding:14px;background:var(--bg3);border:1px solid var(--border2);color:var(--txt);font-size:16px;border-radius:8px;outline:none;margin-bottom:12px;font-family:'Inter',sans-serif}
+.login-input:focus{border-color:var(--red)}
+.login-btn{width:100%;padding:14px;background:var(--red);color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;letter-spacing:1px}
+.login-btn:hover{background:var(--red2)}
+.login-err{color:#ff6666;font-size:13px;margin-top:8px;min-height:20px}
+
+/* ── ADMIN LAYOUT ── */
+#adminScreen{display:none;max-width:900px;margin:0 auto;padding:20px}
+.admin-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.admin-title{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--red)}
+.admin-title span{color:var(--txt3);font-size:14px;font-family:'Inter',sans-serif;letter-spacing:2px;display:block;margin-top:-4px}
+.logout-btn{padding:8px 16px;background:transparent;border:1px solid var(--border2);color:var(--txt3);border-radius:6px;cursor:pointer;font-size:12px;letter-spacing:1px}
+.logout-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* ── TABS ── */
+.admin-tabs{display:flex;gap:8px;margin-bottom:24px}
+.admin-tab{padding:10px 20px;background:var(--bg3);border:1px solid var(--border2);color:var(--txt2);border-radius:8px;cursor:pointer;font-size:13px;letter-spacing:1px;transition:.2s}
+.admin-tab.active{background:var(--red);border-color:var(--red);color:#fff}
+
+/* ── FORM ── */
+.form-card{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:24px;margin-bottom:20px}
+.form-title{font-size:14px;letter-spacing:2px;color:var(--txt3);text-transform:uppercase;margin-bottom:20px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-row.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:11px;letter-spacing:2px;color:var(--txt3);text-transform:uppercase}
+.form-input,.form-select,.form-textarea{padding:12px;background:var(--bg3);border:1px solid var(--border2);color:var(--txt);font-size:14px;border-radius:8px;outline:none;font-family:'Inter',sans-serif;transition:.2s;width:100%}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--red)}
+.form-select option{background:var(--bg3)}
+.form-textarea{resize:vertical;min-height:80px}
+.form-hint{font-size:11px;color:var(--txt3);margin-top:4px}
+
+/* ── PREVIEW ── */
+.preview-box{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:8px;font-size:12px;color:var(--txt2)}
+.preview-img{width:100%;max-height:160px;object-fit:cover;border-radius:6px;margin-top:8px;display:none}
+.preview-vid{width:100%;aspect-ratio:16/9;border-radius:6px;margin-top:8px;display:none}
+
+/* ── STATS ── */
+.stats-list{display:flex;flex-direction:column;gap:8px}
+.stat-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+.stat-remove{padding:8px 12px;background:rgba(204,0,0,.15);border:1px solid rgba(204,0,0,.3);color:#ff6666;border-radius:6px;cursor:pointer;font-size:14px}
+.add-stat-btn{padding:10px;background:transparent;border:1px dashed var(--border2);color:var(--txt3);border-radius:8px;cursor:pointer;font-size:13px;width:100%;margin-top:8px;transition:.2s}
+.add-stat-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* ── SUBMIT ── */
+.submit-btn{width:100%;padding:16px;background:var(--red);color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;letter-spacing:2px;font-family:'Bebas Neue',sans-serif;transition:.2s;margin-top:8px}
+.submit-btn:hover{background:var(--red2)}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:14px 24px;font-size:14px;z-index:999;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.toast.ok{border-color:var(--green);color:var(--green)}
+.toast.err{border-color:#ff6666;color:#ff6666}
+
+/* ── EVENT LIST ── */
+.ev-list{display:flex;flex-direction:column;gap:8px}
+.ev-item{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ev-item-info{flex:1}
+.ev-item-title{font-size:14px;font-weight:500}
+.ev-item-meta{font-size:11px;color:var(--txt3);margin-top:3px;letter-spacing:1px}
+.ev-item-actions{display:flex;gap:8px;flex-shrink:0}
+.ev-btn{padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;border:1px solid var(--border2);background:transparent;color:var(--txt2);transition:.2s}
+.ev-btn:hover{border-color:var(--red);color:var(--red)}
+.ev-btn.del:hover{background:rgba(204,0,0,.1)}
+.filter-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.filter-select{padding:8px 12px;background:var(--bg3);border:1px solid var(--border2);color:var(--txt);border-radius:8px;font-size:13px;outline:none}
+.ev-count{font-size:12px;color:var(--txt3);margin-bottom:12px;letter-spacing:1px}
+.loading-msg{text-align:center;padding:40px;color:var(--txt3);font-size:13px;letter-spacing:2px}
+
+/* ── MIGRATE ── */
+.migrate-card{background:var(--bg2);border:1px solid var(--yellow);border-radius:12px;padding:24px;margin-bottom:20px}
+.migrate-title{font-size:13px;letter-spacing:2px;color:var(--yellow);margin-bottom:8px}
+.migrate-desc{font-size:13px;color:var(--txt2);margin-bottom:16px;line-height:1.6}
+.migrate-btn{padding:12px 24px;background:var(--yellow);color:#000;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;letter-spacing:1px}
+.migrate-btn:disabled{opacity:.5;cursor:not-allowed}
+.migrate-progress{font-size:12px;color:var(--txt3);margin-top:12px;min-height:18px}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}.stat-row{grid-template-columns:1fr 1fr auto}}
+.bool-row{display:flex;gap:10px;flex-wrap:wrap}
+.bool-opt{display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;cursor:pointer;font-size:13px;color:var(--txt2);transition:.2s;user-select:none}
+.bool-opt input{accent-color:var(--red)}
+.bool-opt.selected{border-color:var(--red);color:var(--txt);background:rgba(204,0,0,.1)}
+.w-item{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
+.w-item-info{flex:1;min-width:0}
+.w-item-name{font-size:14px;font-weight:600;color:var(--txt);margin-bottom:3px}
+.w-item-meta{font-size:10px;color:var(--txt3);letter-spacing:1px;line-height:1.8}
+.w-item-actions{display:flex;gap:6px;flex-shrink:0}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.opt-group{display:flex;flex-direction:column;gap:6px}
+.opt-label{font-size:10px;letter-spacing:1px;color:var(--txt3);display:flex;align-items:center;gap:6px}
+.opt-label input[type=radio]{accent-color:var(--red)}
+.correct-badge{display:inline-block;background:rgba(34,197,94,.15);border:1px solid #22c55e;color:#22c55e;font-size:9px;letter-spacing:1px;padding:1px 6px;border-radius:3px;margin-left:4px}
+.q-item{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.q-item-info{flex:1;min-width:0}
+.q-item-q{font-size:13px;font-weight:500;color:var(--txt);margin-bottom:4px;line-height:1.4}
+.q-item-meta{font-size:10px;color:var(--txt3);letter-spacing:1px}
+.q-item-opts{font-size:11px;color:var(--txt2);margin-top:5px;line-height:1.6}
+.q-item-actions{display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.nivel-tabs{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+.nivel-tab{padding:6px 12px;background:var(--bg3);border:1px solid var(--border2);color:var(--txt3);border-radius:6px;cursor:pointer;font-size:11px;letter-spacing:1px;transition:.2s}
+.nivel-tab.active{background:var(--red);border-color:var(--red);color:#fff}
+.q-count{font-size:11px;color:var(--txt3);letter-spacing:1px;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">SPFC</div>
+    <div class="login-sub">PAINEL ADMIN</div>
+    <input class="login-input" id="loginPass" type="password" placeholder="Senha de acesso" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">ENTRAR</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="adminScreen">
+  <div class="admin-header">
+    <div class="admin-title">ADMIN <span>SPFC — HISTÓRICO</span></div>
+    <button class="logout-btn" onclick="doLogout()">SAIR</button>
+  </div>
+
+  <div class="admin-tabs">
+    <button class="admin-tab active" onclick="showTab('add',this)">➕ NOVO EVENTO</button>
+    <button class="admin-tab" onclick="showTab('list',this)">📋 EVENTOS</button>
+    <button class="admin-tab" onclick="showTab('migrate',this)">⚙️ MIGRAR DADOS</button>
+    <button class="admin-tab" onclick="showTab('perguntas',this)">❓ PERGUNTAS</button>
+    <button class="admin-tab" onclick="showTab('wordle',this);loadWordle()">🔤 WORDLE</button>
+    <button class="admin-tab" onclick="showTab('relatos',this);loadRelatos()">⚠️ RELATOS</button>
+  </div>
+
+  <!-- TAB: NOVO EVENTO -->
+  <div id="tab-add">
+    <div class="form-card">
+      <div class="form-title">📅 Data & Tipo</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Mês</label>
+          <select class="form-select" id="fMes">
+            <option value="1">Janeiro</option><option value="2">Fevereiro</option>
+            <option value="3">Março</option><option value="4">Abril</option>
+            <option value="5">Maio</option><option value="6">Junho</option>
+            <option value="7">Julho</option><option value="8">Agosto</option>
+            <option value="9">Setembro</option><option value="10">Outubro</option>
+            <option value="11">Novembro</option><option value="12">Dezembro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dia</label>
+          <input class="form-input" id="fDia" type="number" min="1" max="31" placeholder="16">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Tipo</label>
+          <select class="form-select" id="fTipo" onchange="updateEmoji()">
+            <option value="vitoria">⚽ Vitória</option>
+            <option value="titulo">🏆 Título</option>
+            <option value="aniversario">🎂 Aniversário</option>
+            <option value="estreia">⭐ Estreia</option>
+            <option value="despedida">👋 Despedida</option>
+            <option value="recorde">📊 Recorde</option>
+            <option value="mundial">🌍 Mundial</option>
+            <option value="fundacao">🏛️ Fundação</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ano</label>
+          <input class="form-input" id="fAno" type="number" min="1900" max="2030" placeholder="1993">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-title">📝 Conteúdo</div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Título</label>
+          <input class="form-input" id="fTitulo" type="text" placeholder="CAMPEÃO LIBERTADORES 1992">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Descrição curta</label>
+          <input class="form-input" id="fDesc" type="text" placeholder="São Paulo conquista sua primeira Libertadores">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Contexto / Texto longo (opcional)</label>
+          <textarea class="form-textarea" id="fCtx" placeholder="Texto detalhado que aparece ao expandir o card..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-title">🎬 Mídia</div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">URL da imagem (Cloudinary)</label>
+          <input class="form-input" id="fImg" type="url" placeholder="https://res.cloudinary.com/..." oninput="previewImg()">
+          <div class="form-hint">Cole a URL pública do Cloudinary</div>
+          <img class="preview-img" id="prevImg" alt="preview">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">ID do vídeo YouTube</label>
+          <input class="form-input" id="fVid" type="text" placeholder="dQw4w9WgXcQ" oninput="previewVid()">
+          <div class="form-hint">Só o ID — parte final da URL: youtube.com/watch?v=<strong>ESTE_TRECHO</strong></div>
+          <img class="preview-vid" id="prevVid" alt="thumb vídeo">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Legenda da imagem (opcional)</label>
+          <input class="form-input" id="fImgCap" type="text" placeholder="Rogério Ceni levanta a taça">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-title">📊 Estatísticas (opcional)</div>
+      <div class="stats-list" id="statsList"></div>
+      <button class="add-stat-btn" onclick="addStat()">+ ADICIONAR ESTATÍSTICA</button>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="submit-btn" id="submitBtn" onclick="submitEvent()" style="flex:1">💾 SALVAR EVENTO</button>
+      <button class="submit-btn" onclick="cancelEditEvent()" style="background:var(--bg3);border:1px solid var(--border2);color:var(--txt2);max-width:120px">✕ CANCELAR</button>
+    </div>
+  </div>
+
+  <!-- TAB: LISTA -->
+  <div id="tab-list" style="display:none">
+    <div class="filter-row">
+      <select class="filter-select" id="filterMes" onchange="loadEvents()">
+        <option value="">Todos os meses</option>
+        <option value="1">Janeiro</option><option value="2">Fevereiro</option>
+        <option value="3">Março</option><option value="4">Abril</option>
+        <option value="5">Maio</option><option value="6">Junho</option>
+        <option value="7">Julho</option><option value="8">Agosto</option>
+        <option value="9">Setembro</option><option value="10">Outubro</option>
+        <option value="11">Novembro</option><option value="12">Dezembro</option>
+      </select>
+      <select class="filter-select" id="filterTipo" onchange="loadEvents()">
+        <option value="">Todos os tipos</option>
+        <option value="vitoria">Vitória</option>
+        <option value="titulo">Título</option>
+        <option value="aniversario">Aniversário</option>
+        <option value="estreia">Estreia</option>
+        <option value="despedida">Despedida</option>
+        <option value="recorde">Recorde</option>
+        <option value="mundial">Mundial</option>
+        <option value="fundacao">Fundação</option>
+      </select>
+    </div>
+    <div class="ev-count" id="evCount"></div>
+    <div class="ev-list" id="evList"><div class="loading-msg">Carregando...</div></div>
+  </div>
+
+  <!-- TAB: PERGUNTAS -->
+  <div id="tab-perguntas" style="display:none">
+
+    <div class="form-card">
+      <div class="form-title">❓ Nova Pergunta</div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Nível</label>
+          <select class="form-select" id="qNivel">
+            <option value="1">Nível 1 — Fácil</option>
+            <option value="2">Nível 2 — Médio</option>
+            <option value="3">Nível 3 — Difícil</option>
+            <option value="4">Nível 4 — Expert</option>
+            <option value="5">Nível 5 — Lendário</option>
+            <option value="6">Nível 6 — Final</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Pergunta</label>
+          <textarea class="form-textarea" id="qPergunta" placeholder="Em que ano o São Paulo foi fundado?" style="min-height:60px"></textarea>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-label" style="margin-bottom:8px">Opções de resposta — marque a correta</div>
+        <div class="opt-grid">
+          <div class="opt-group">
+            <label class="opt-label"><input type="radio" name="qCorreto" value="0"> Opção A <span class="correct-badge">correta</span></label>
+            <input class="form-input" id="qOpt0" type="text" placeholder="Opção A (resposta correta)">
+          </div>
+          <div class="opt-group">
+            <label class="opt-label"><input type="radio" name="qCorreto" value="1"> Opção B</label>
+            <input class="form-input" id="qOpt1" type="text" placeholder="Opção B">
+          </div>
+          <div class="opt-group">
+            <label class="opt-label"><input type="radio" name="qCorreto" value="2"> Opção C</label>
+            <input class="form-input" id="qOpt2" type="text" placeholder="Opção C">
+          </div>
+          <div class="opt-group">
+            <label class="opt-label"><input type="radio" name="qCorreto" value="3"> Opção D</label>
+            <input class="form-input" id="qOpt3" type="text" placeholder="Opção D">
+          </div>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Dica (aparece quando o jogador usa o 💡)</label>
+          <input class="form-input" id="qDica" type="text" placeholder="Ex: O SPFC nasceu na cidade de São Paulo no início dos anos 30.">
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="submit-btn" id="qSubmitBtn" onclick="submitPergunta()" style="flex:1">💾 SALVAR PERGUNTA</button>
+        <button class="submit-btn" onclick="cancelEdit()" style="background:var(--bg3);border:1px solid var(--border2);color:var(--txt2);max-width:120px">✕ CANCELAR</button>
+      </div>
+    </div>
+
+    <div class="form-card" style="margin-top:4px">
+      <div class="form-title">📋 Perguntas cadastradas</div>
+      <div class="nivel-tabs" id="qNivelFilter">
+        <div class="nivel-tab active" onclick="filterPerguntas(0,this)">Todas</div>
+        <div class="nivel-tab" onclick="filterPerguntas(1,this)">Nível 1</div>
+        <div class="nivel-tab" onclick="filterPerguntas(2,this)">Nível 2</div>
+        <div class="nivel-tab" onclick="filterPerguntas(3,this)">Nível 3</div>
+        <div class="nivel-tab" onclick="filterPerguntas(4,this)">Nível 4</div>
+        <div class="nivel-tab" onclick="filterPerguntas(5,this)">Nível 5</div>
+        <div class="nivel-tab" onclick="filterPerguntas(6,this)">Nível 6</div>
+      </div>
+      <div class="q-count" id="qCount"></div>
+      <div id="qList"><div class="loading-msg">Carregando...</div></div>
+    </div>
+  </div>
+
+  <!-- TAB: WORDLE -->
+  <div id="tab-wordle" style="display:none">
+
+    <div class="form-card">
+      <div class="form-title" id="wFormTitle">🔤 Novo Jogador do Wordle</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nome</label>
+          <input class="form-input" id="wNome" type="text" placeholder="Rogério Ceni">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Emoji</label>
+          <input class="form-input" id="wEmoji" type="text" placeholder="🧤" maxlength="4">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Posição</label>
+          <select class="form-select" id="wPosicao">
+            <option>Goleiro</option><option>Lateral</option><option>Zagueiro</option>
+            <option>Volante</option><option>Meia</option><option>Atacante</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">País</label>
+          <input class="form-input" id="wPais" type="text" placeholder="Brasil">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Década principal</label>
+          <select class="form-select" id="wDecada">
+            <option value="1930">1930s</option><option value="1940">1940s</option>
+            <option value="1950">1950s</option><option value="1960">1960s</option>
+            <option value="1970">1970s</option><option value="1980">1980s</option>
+            <option value="1990" selected>1990s</option><option value="2000">2000s</option>
+            <option value="2010">2010s</option><option value="2020">2020s</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Período no clube</label>
+          <input class="form-input" id="wPeriodo" type="text" placeholder="1990–2015">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Jogos pelo SPFC</label>
+          <input class="form-input" id="wJogos" type="number" min="0" placeholder="1237">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Gols pelo SPFC</label>
+          <input class="form-input" id="wGols" type="number" min="0" placeholder="131">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Títulos pelo SPFC</label>
+          <input class="form-input" id="wTitulos" type="number" min="0" placeholder="16">
+        </div>
+        <div class="form-group"></div>
+      </div>
+
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Jogou pela Seleção Brasileira?</label>
+          <div class="bool-row">
+            <label class="bool-opt" id="wSelS"><input type="radio" name="wSel" value="true" checked> Sim</label>
+            <label class="bool-opt" id="wSelN"><input type="radio" name="wSel" value="false"> Não</label>
+          </div>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Foi revelado pelo SPFC?</label>
+          <div class="bool-row">
+            <label class="bool-opt" id="wRevS"><input type="radio" name="wRev" value="true" checked> Sim</label>
+            <label class="bool-opt" id="wRevN"><input type="radio" name="wRev" value="false"> Não</label>
+          </div>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">É considerado ídolo?</label>
+          <div class="bool-row">
+            <label class="bool-opt" id="wIdoS"><input type="radio" name="wIdo" value="true" checked> Sim</label>
+            <label class="bool-opt" id="wIdoN"><input type="radio" name="wIdo" value="false"> Não</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Descrição (aparece no card de resultado)</label>
+          <textarea class="form-textarea" id="wDesc" placeholder="O maior ídolo da história do SPFC. Goleiro artilheiro..."></textarea>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="submit-btn" id="wSubmitBtn" onclick="submitWordle()" style="flex:1">💾 SALVAR JOGADOR</button>
+        <button class="submit-btn" onclick="cancelEditWordle()" style="background:var(--bg3);border:1px solid var(--border2);color:var(--txt2);max-width:120px">✕ CANCELAR</button>
+      </div>
+    </div>
+
+    <div class="migrate-card" style="border-color:#3b82f6;margin-bottom:16px">
+      <div class="migrate-title" style="color:#3b82f6">🔤 MIGRAR JOGADORES DO WORDLE</div>
+      <div class="migrate-desc">
+        Envia todos os jogadores do <strong>index.html</strong> para o Firebase.<br>
+        Após migrar, edite ou corrija cada um pelo painel abaixo.
+      </div>
+      <button class="migrate-btn" id="migrateWordleBtn" style="background:#3b82f6" onclick="migrateWordle()">MIGRAR JOGADORES</button>
+      <div class="migrate-progress" id="migrateWordleProgress"></div>
+    </div>
+
+    <div class="form-card" style="margin-top:4px">
+      <div class="form-title">👥 Jogadores cadastrados</div>
+      <div class="q-count" id="wCount"></div>
+      <div id="wList"><div class="loading-msg">Carregando...</div></div>
+    </div>
+  </div>
+
+  <!-- TAB: RELATOS -->
+  <div id="tab-relatos" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div style="font-family:var(--font-t);font-size:20px;letter-spacing:2px">⚠️ RELATOS DE ERRO</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="relatoFiltro" onchange="loadRelatos()" style="padding:8px 12px;background:var(--bg3);border:1px solid var(--border2);color:var(--txt);font-size:12px;border-radius:6px;outline:none;cursor:pointer">
+          <option value="todos">Todos</option>
+          <option value="pendente">Pendentes</option>
+          <option value="resolvido">Resolvidos</option>
+        </select>
+        <button onclick="loadRelatos()" style="padding:8px 16px;background:var(--bg3);border:1px solid var(--border2);color:var(--txt2);border-radius:6px;cursor:pointer;font-size:12px;letter-spacing:1px">🔄 ATUALIZAR</button>
+      </div>
+    </div>
+    <div id="relatosCount" style="font-size:12px;color:var(--txt3);margin-bottom:12px;letter-spacing:1px"></div>
+    <div id="relatosList"></div>
+  </div>
+
+  <!-- TAB: MIGRAR -->
+  <div id="tab-migrate" style="display:none">
+    <div class="migrate-card">
+      <div class="migrate-title">⚙️ MIGRAR BANCO DE DADOS</div>
+      <div class="migrate-desc">
+        Isso vai enviar todos os eventos que estão no código JavaScript para o Firebase.<br>
+        Faça isso <strong>uma única vez</strong>. Após a migração, o app vai ler os dados do Firebase automaticamente e você pode adicionar novos eventos por aqui.
+      </div>
+      <button class="migrate-btn" id="migrateBtn" onclick="migrateDB()">MIGRAR AGORA</button>
+      <div class="migrate-progress" id="migrateProgress"></div>
+    </div>
+
+    <div class="migrate-card" style="border-color:var(--red);margin-top:16px">
+      <div class="migrate-title" style="color:var(--red)">❓ MIGRAR PERGUNTAS DO QUIZ</div>
+      <div class="migrate-desc">
+        Envia todas as perguntas do <strong>quiz.html</strong> para o Firebase.<br>
+        Faça isso <strong>uma única vez</strong>. Após a migração, o quiz lê as perguntas do Firebase.
+      </div>
+      <button class="migrate-btn" id="migratePerguntasBtn" style="background:var(--red)" onclick="migratePerguntas()">MIGRAR PERGUNTAS</button>
+      <div class="migrate-progress" id="migratePerguntasProgress"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, where, orderBy, writeBatch, updateDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAsjpwQwio7Y2SREpnrJf0DSb9fySkhlSY",
+  authDomain: "spfc-hoje-da329.firebaseapp.com",
+  projectId: "spfc-hoje-da329",
+  storageBucket: "spfc-hoje-da329.firebasestorage.app",
+  messagingSenderId: "116174859005",
+  appId: "1:116174859005:web:b1e54b040aef23c9c16c94"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ── SENHA ADMIN ─────────────────────────────────────
+const ADMIN_PASS = 'Spfc1930*';
+
+window.doLogin = function() {
+  const pass = document.getElementById('loginPass').value;
+  if (pass === ADMIN_PASS) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminScreen').style.display = 'block';
+  } else {
+    document.getElementById('loginErr').textContent = 'Senha incorreta';
+    setTimeout(() => document.getElementById('loginErr').textContent = '', 2000);
+  }
+};
+
+window.doLogout = function() {
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('adminScreen').style.display = 'none';
+  document.getElementById('loginPass').value = '';
+};
+
+// ── TABS ─────────────────────────────────────────────
+window.showTab = function(tab, btn) {
+  document.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display = 'none');
+  document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).style.display = 'block';
+  btn.classList.add('active');
+  if (tab === 'list') loadEvents();
+  if (tab === 'perguntas') loadPerguntas();
+  if (tab === 'wordle') loadWordle();
+  if (tab === 'relatos') loadRelatos();
+};
+
+// ── EMOJI ────────────────────────────────────────────
+const EMOJIS = {vitoria:'⚽',titulo:'🏆',aniversario:'🎂',estreia:'⭐',despedida:'👋',recorde:'📊',mundial:'🌍',fundacao:'🏛️'};
+window.updateEmoji = function() {};
+
+// ── PREVIEW MÍDIA ────────────────────────────────────
+window.previewImg = function() {
+  const url = document.getElementById('fImg').value.trim();
+  const el = document.getElementById('prevImg');
+  if (url) { el.src = url; el.style.display = 'block'; }
+  else el.style.display = 'none';
+};
+
+window.previewVid = function() {
+  const id = document.getElementById('fVid').value.trim();
+  const el = document.getElementById('prevVid');
+  if (id) {
+    el.src = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+    el.style.display = 'block';
+    el.style.width = '100%';
+    el.style.borderRadius = '6px';
+    el.style.marginTop = '8px';
+  } else el.style.display = 'none';
+};
+
+// ── STATS ────────────────────────────────────────────
+window.addStat = function() {
+  const list = document.getElementById('statsList');
+  const idx = list.children.length;
+  const row = document.createElement('div');
+  row.className = 'stat-row';
+  row.innerHTML = `
+    <input class="form-input" placeholder="Label (ex: Gols)" data-stat-l="${idx}">
+    <input class="form-input" placeholder="Valor (ex: 131)" data-stat-v="${idx}">
+    <button class="stat-remove" onclick="this.parentElement.remove()">✕</button>
+  `;
+  list.appendChild(row);
+};
+
+function getStats() {
+  const rows = document.querySelectorAll('.stat-row');
+  return [...rows].map(r => ({
+    l: r.querySelector('[data-stat-l]').value.trim(),
+    v: r.querySelector('[data-stat-v]').value.trim()
+  })).filter(s => s.l && s.v);
+}
+
+// ── SALVAR EVENTO ────────────────────────────────────
+window.submitEvent = async function() {
+  const mes = parseInt(document.getElementById('fMes').value);
+  const dia = parseInt(document.getElementById('fDia').value);
+  const tipo = document.getElementById('fTipo').value;
+  const ano = parseInt(document.getElementById('fAno').value) || 0;
+  const titulo = document.getElementById('fTitulo').value.trim();
+  const desc = document.getElementById('fDesc').value.trim();
+  const ctx = document.getElementById('fCtx').value.trim();
+  const img = document.getElementById('fImg').value.trim();
+  const imgCap = document.getElementById('fImgCap').value.trim();
+  const vid = document.getElementById('fVid').value.trim();
+  const stats = getStats();
+
+  if (!dia || dia < 1 || dia > 31) { toast('Dia inválido', 'err'); return; }
+  if (!titulo) { toast('Título obrigatório', 'err'); return; }
+  if (!desc) { toast('Descrição obrigatória', 'err'); return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Salvando...';
+
+  const ev = {
+    mes, dia, t: tipo, y: ano, n: titulo, d: desc,
+    e: EMOJIS[tipo] || '⚽',
+    ...(ctx && {ctx}),
+    ...(img && {image: img}),
+    ...(imgCap && {imgCap}),
+    ...(vid && {video: vid}),
+    ...(stats.length && {stats}),
+    createdAt: new Date().toISOString()
+  };
+
+  try {
+    if (editingEventId) {
+      const { setDoc } = await import("https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js");
+      await setDoc(doc(db, 'eventos', editingEventId), {...ev, updatedAt: new Date().toISOString()}, { merge: true });
+      toast('✅ Evento atualizado!', 'ok');
+      editingEventId = null;
+      btn.style.background = '';
+    } else {
+      await addDoc(collection(db, 'eventos'), ev);
+      toast('✅ Evento salvo!', 'ok');
+    }
+    resetForm();
+  } catch(e) {
+    toast('Erro ao salvar: ' + e.message, 'err');
+  }
+
+  btn.disabled = false;
+  btn.textContent = '💾 SALVAR EVENTO';
+};
+
+function resetForm() {
+  ['fDia','fAno','fTitulo','fDesc','fCtx','fImg','fImgCap','fVid'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('statsList').innerHTML = '';
+  document.getElementById('prevImg').style.display = 'none';
+  document.getElementById('prevVid').style.display = 'none';
+}
+
+// ── LISTAR EVENTOS ───────────────────────────────────
+const MONTHS = ['','Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+window.loadEvents = async function() {
+  const list = document.getElementById('evList');
+  const count = document.getElementById('evCount');
+  list.innerHTML = '<div class="loading-msg">⏳ Carregando...</div>';
+
+  const filterMes = document.getElementById('filterMes').value;
+  const filterTipo = document.getElementById('filterTipo').value;
+
+  try {
+    let q = collection(db, 'eventos');
+    const snap = await getDocs(q);
+    let evs = snap.docs.map(d => ({id: d.id, ...d.data()}));
+
+    if (filterMes) evs = evs.filter(e => e.mes == filterMes);
+    if (filterTipo) evs = evs.filter(e => e.t === filterTipo);
+
+    evs.sort((a,b) => a.mes - b.mes || a.dia - b.dia);
+
+    count.textContent = `${evs.length} evento${evs.length !== 1 ? 's' : ''} encontrado${evs.length !== 1 ? 's' : ''}`;
+
+    if (!evs.length) {
+      list.innerHTML = '<div class="loading-msg">Nenhum evento encontrado</div>';
+      return;
+    }
+
+    list.innerHTML = evs.map(ev => `
+      <div class="ev-item">
+        <div class="ev-item-info">
+          <div class="ev-item-title">${ev.e || ''} ${ev.n}</div>
+          <div class="ev-item-meta">${MONTHS[ev.mes]} ${ev.dia}${ev.y ? ` · ${ev.y}` : ''} · ${ev.t.toUpperCase()}${ev.image ? ' · 📷' : ''}${ev.video ? ' · 🎬' : ''}</div>
+        </div>
+        <div class="ev-item-actions">
+          <button class="ev-btn" onclick="editEvent('${ev.id}')">✏️</button>
+          <button class="ev-btn del" onclick="deleteEvent('${ev.id}', this)">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {
+    list.innerHTML = `<div class="loading-msg">Erro: ${e.message}</div>`;
+  }
+};
+
+// ── EDITAR EVENTO ────────────────────────────────
+let editingEventId = null;
+
+window.editEvent = async function(id) {
+  try {
+    const snap = await getDocs(collection(db, 'eventos'));
+    const d = snap.docs.find(d => d.id === id);
+    if (!d) { toast('Evento não encontrado', 'err'); return; }
+    const ev = d.data();
+
+    // Preenche formulário
+    document.getElementById('fMes').value = ev.mes;
+    document.getElementById('fDia').value = ev.dia;
+    document.getElementById('fTipo').value = ev.t;
+    document.getElementById('fAno').value = ev.y || '';
+    document.getElementById('fTitulo').value = ev.n || '';
+    document.getElementById('fDesc').value = ev.d || '';
+    document.getElementById('fCtx').value = ev.ctx || '';
+    document.getElementById('fImg').value = ev.image || '';
+    document.getElementById('fImgCap').value = ev.imgCap || '';
+    document.getElementById('fVid').value = ev.video || '';
+
+    // Preview mídia
+    previewImg(); previewVid();
+
+    // Stats
+    document.getElementById('statsList').innerHTML = '';
+    if (ev.stats && ev.stats.length) {
+      ev.stats.forEach(s => {
+        addStat();
+        const rows = document.querySelectorAll('.stat-row');
+        const last = rows[rows.length - 1];
+        last.querySelector('[data-stat-l]').value = s.l;
+        last.querySelector('[data-stat-v]').value = s.v;
+      });
+    }
+
+    // Marca modo edição
+    editingEventId = id;
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = '💾 ATUALIZAR EVENTO';
+    btn.style.background = '#f59e0b';
+
+    // Vai para a aba de adicionar
+    showTab('add', document.querySelector('.admin-tab'));
+    document.getElementById('fMes').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast('✏️ Editando evento — faça as alterações e salve', 'ok');
+  } catch(e) {
+    toast('Erro: ' + e.message, 'err');
+  }
+};
+
+window.cancelEditEvent = function() {
+  editingEventId = null;
+  const btn = document.getElementById('submitBtn');
+  btn.textContent = '💾 SALVAR EVENTO';
+  btn.style.background = '';
+  resetForm();
+};
+
+window.deleteEvent = async function(id, btn) {
+  if (!confirm('Excluir este evento?')) return;
+  btn.disabled = true;
+  try {
+    await deleteDoc(doc(db, 'eventos', id));
+    toast('Evento excluído', 'ok');
+    loadEvents();
+  } catch(e) {
+    toast('Erro: ' + e.message, 'err');
+    btn.disabled = false;
+  }
+};
+
+// ── MIGRAÇÃO ─────────────────────────────────────────
+window.migrateDB = async function() {
+  const btn = document.getElementById('migrateBtn');
+  const progress = document.getElementById('migrateProgress');
+  btn.disabled = true;
+
+  // Carrega o DB do index.html via fetch
+  progress.textContent = '⏳ Verificando dados existentes...';
+
+  try {
+    // Conta quantos já existem
+    const existing = await getDocs(collection(db, 'eventos'));
+    if (existing.size > 0) {
+      if (!confirm(`Já existem ${existing.size} eventos no Firebase. Continuar vai DUPLICAR os dados. Tem certeza?`)) {
+        btn.disabled = false;
+        progress.textContent = '';
+        return;
+      }
+    }
+
+    progress.textContent = '⏳ Iniciando migração...';
+
+    // DB completo inline para migração
+    const DB_MIGRATE = await fetchDBFromIndex();
+    if (!DB_MIGRATE) {
+      progress.textContent = '❌ Não foi possível carregar o banco. Verifique se o index.html está na mesma pasta.';
+      btn.disabled = false;
+      return;
+    }
+
+    const EMOJIS_MAP = {vitoria:'⚽',titulo:'🏆',aniversario:'🎂',estreia:'⭐',despedida:'👋',recorde:'📊',mundial:'🌍',fundacao:'🏛️'};
+    let total = 0, batch = writeBatch(db), batchCount = 0;
+
+    for (const mes in DB_MIGRATE) {
+      for (const dia in DB_MIGRATE[mes]) {
+        const evs = DB_MIGRATE[mes][dia];
+        for (const ev of evs) {
+          const docRef = doc(collection(db, 'eventos'));
+          batch.set(docRef, {
+            mes: parseInt(mes), dia: parseInt(dia),
+            t: ev.t, y: ev.y || 0, n: ev.n, d: ev.d,
+            e: ev.e || EMOJIS_MAP[ev.t] || '⚽',
+            ...(ev.ctx && {ctx: ev.ctx}),
+            ...(ev.image && {image: ev.image}),
+            ...(ev.imgCap && {imgCap: ev.imgCap}),
+            ...(ev.video && {video: ev.video}),
+            ...(ev.stats && {stats: ev.stats}),
+            createdAt: new Date().toISOString()
+          });
+          total++; batchCount++;
+
+          if (batchCount === 400) {
+            await batch.commit();
+            batch = writeBatch(db); batchCount = 0;
+            progress.textContent = `⏳ ${total} eventos enviados...`;
+          }
+        }
+      }
+    }
+
+    if (batchCount > 0) await batch.commit();
+    progress.textContent = `✅ Migração concluída! ${total} eventos enviados para o Firebase.`;
+    toast(`✅ ${total} eventos migrados!`, 'ok');
+  } catch(e) {
+    progress.textContent = '❌ Erro: ' + e.message;
+    toast('Erro na migração', 'err');
+    btn.disabled = false;
+  }
+};
+
+async function fetchDBFromIndex() {
+  try {
+    const res = await fetch('index.html');
+    const text = await res.text();
+    const match = text.match(/const DB = ({[\s\S]*?}); \/\/ fim DB/);
+    if (!match) return null;
+    // Evalua o objeto DB do index.html
+    const fn = new Function('return ' + match[1]);
+    return fn();
+  } catch(e) {
+    console.error(e);
+    return null;
+  }
+}
+
+// ── PERGUNTAS ────────────────────────────────────────
+const NIVEL_LABELS = ['','Fácil','Médio','Difícil','Expert','Lendário','Final'];
+let qFilterNivel = 0;
+
+window.submitPergunta = async function() {
+  const nivel = parseInt(document.getElementById('qNivel').value);
+  const pergunta = document.getElementById('qPergunta').value.trim();
+  const opts = [0,1,2,3].map(i => document.getElementById('qOpt'+i).value.trim());
+  const correta = document.querySelector('input[name="qCorreto"]:checked');
+  const dica = document.getElementById('qDica').value.trim();
+
+  if (!pergunta) { toast('Pergunta obrigatória', 'err'); return; }
+  if (opts.some(o => !o)) { toast('Preencha todas as 4 opções', 'err'); return; }
+  if (!correta) { toast('Marque a resposta correta', 'err'); return; }
+  if (!dica) { toast('Dica obrigatória', 'err'); return; }
+
+  const btn = document.getElementById('qSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = editingPerguntaId ? 'Atualizando...' : 'Salvando...';
+
+  const dados = {
+    l: nivel, q: pergunta, o: opts,
+    c: parseInt(correta.value), h: dica,
+    updatedAt: new Date().toISOString()
+  };
+
+  try {
+    if (editingPerguntaId) {
+      // Atualiza pergunta existente
+      const { setDoc } = await import("https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js");
+      await setDoc(doc(db, 'perguntas', editingPerguntaId), dados, { merge: true });
+      toast('✅ Pergunta atualizada!', 'ok');
+      editingPerguntaId = null;
+      btn.style.background = '';
+    } else {
+      // Nova pergunta
+      dados.createdAt = new Date().toISOString();
+      await addDoc(collection(db, 'perguntas'), dados);
+      toast('✅ Pergunta salva! Nível ' + nivel, 'ok');
+    }
+    resetPerguntaForm();
+    loadPerguntas();
+  } catch(e) {
+    toast('Erro: ' + e.message, 'err');
+  }
+
+  btn.disabled = false;
+  btn.textContent = '💾 SALVAR PERGUNTA';
+};
+
+function resetPerguntaForm() {
+  document.getElementById('qPergunta').value = '';
+  [0,1,2,3].forEach(i => document.getElementById('qOpt'+i).value = '');
+  document.getElementById('qDica').value = '';
+  const r = document.querySelector('input[name="qCorreto"]:checked');
+  if (r) r.checked = false;
+}
+
+window.filterPerguntas = function(nivel, btn) {
+  qFilterNivel = nivel;
+  document.querySelectorAll('.nivel-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  loadPerguntas();
+};
+
+async function loadPerguntas() {
+  const list = document.getElementById('qList');
+  const count = document.getElementById('qCount');
+  if (!list) return;
+  list.innerHTML = '<div class="loading-msg">⏳ Carregando...</div>';
+
+  try {
+    const snap = await getDocs(collection(db, 'perguntas'));
+    let qs = snap.docs.map(d => ({id: d.id, ...d.data()}));
+    if (qFilterNivel > 0) qs = qs.filter(q => q.l === qFilterNivel);
+    qs.sort((a,b) => a.l - b.l);
+
+    count.textContent = `${qs.length} pergunta${qs.length !== 1 ? 's' : ''} — ${qFilterNivel === 0 ? 'todos os níveis' : 'Nível ' + qFilterNivel + ' · ' + NIVEL_LABELS[qFilterNivel]}`;
+
+    if (!qs.length) {
+      list.innerHTML = '<div class="loading-msg">Nenhuma pergunta encontrada</div>';
+      return;
+    }
+
+    list.innerHTML = qs.map(q => `
+      <div class="q-item" style="margin-bottom:8px">
+        <div class="q-item-info">
+          <div class="q-item-meta">NÍVEL ${q.l} — ${NIVEL_LABELS[q.l] || ''}</div>
+          <div class="q-item-q">${q.q}</div>
+          <div class="q-item-opts">
+            ${(q.o||[]).map((op,i) => `<span style="color:${i===q.c?'#22c55e':'var(--txt3)'}">${i===q.c?'✓':'·'} ${op}</span>`).join('  ')}
+          </div>
+          <div class="q-item-meta" style="margin-top:4px">💡 ${q.h}</div>
+        </div>
+        <div class="q-item-actions">
+          <button class="ev-btn" onclick="editPergunta('${q.id}')">✏️</button>
+          <button class="ev-btn del" onclick="deletePergunta('${q.id}', this)">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {
+    list.innerHTML = `<div class="loading-msg">Erro: ${e.message}</div>`;
+  }
+}
+
+// ── EDITAR PERGUNTA ──────────────────────────────
+let editingPerguntaId = null;
+
+window.editPergunta = async function(id) {
+  // Busca a pergunta no Firebase
+  try {
+    const snap = await getDocs(collection(db, 'perguntas'));
+    const q = snap.docs.find(d => d.id === id);
+    if (!q) { toast('Pergunta não encontrada', 'err'); return; }
+    const data = q.data();
+
+    // Preenche o formulário
+    document.getElementById('qNivel').value = data.l;
+    document.getElementById('qPergunta').value = data.q;
+    (data.o || []).forEach((op, i) => {
+      const el = document.getElementById('qOpt' + i);
+      if (el) el.value = op;
+    });
+    const radio = document.querySelector(`input[name="qCorreto"][value="${data.c}"]`);
+    if (radio) radio.checked = true;
+    document.getElementById('qDica').value = data.h || '';
+
+    // Marca modo edição
+    editingPerguntaId = id;
+    const btn = document.getElementById('qSubmitBtn');
+    btn.textContent = '💾 ATUALIZAR PERGUNTA';
+    btn.style.background = '#f59e0b';
+
+    // Scroll para o formulário
+    document.getElementById('qNivel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast('✏️ Editando pergunta — faça as alterações e salve', 'ok');
+  } catch(e) {
+    toast('Erro: ' + e.message, 'err');
+  }
+};
+
+window.cancelEdit = function() {
+  editingPerguntaId = null;
+  const btn = document.getElementById('qSubmitBtn');
+  btn.textContent = '💾 SALVAR PERGUNTA';
+  btn.style.background = '';
+  resetPerguntaForm();
+};
+
+window.deletePergunta = async function(id, btn) {
+  if (!confirm('Excluir esta pergunta?')) return;
+  btn.disabled = true;
+  try {
+    await deleteDoc(doc(db, 'perguntas', id));
+    toast('Pergunta excluída', 'ok');
+    loadPerguntas();
+  } catch(e) {
+    toast('Erro: ' + e.message, 'err');
+    btn.disabled = false;
+  }
+};
+
+// ── MIGRAÇÃO DE PERGUNTAS ─────────────────────────
+window.migratePerguntas = async function() {
+  const btn = document.getElementById('migratePerguntasBtn');
+  const progress = document.getElementById('migratePerguntasProgress');
+  btn.disabled = true;
+
+  try {
+    const existing = await getDocs(collection(db, 'perguntas'));
+    if (existing.size > 0) {
+      if (!confirm(`Já existem ${existing.size} perguntas no Firebase. Continuar vai DUPLICAR. Tem certeza?`)) {
+        btn.disabled = false;
+        return;
+      }
+    }
+
+    progress.textContent = '⏳ Buscando perguntas do quiz.html...';
+    const res = await fetch('quiz.html');
+    const text = await res.text();
+
+    // Busca o array QUESTIONS de forma robusta
+    const startMarker = 'const QUESTIONS = [';
+    const startIdx = text.indexOf(startMarker);
+    if (startIdx === -1) {
+      progress.textContent = '❌ Não encontrou o array QUESTIONS no quiz.html. Verifique se estão na mesma pasta.';
+      btn.disabled = false;
+      return;
+    }
+
+    // Encontra o fechamento do array contando colchetes
+    let depth = 0, endIdx = startIdx + startMarker.length - 1;
+    for (let i = endIdx; i < text.length; i++) {
+      if (text[i] === '[') depth++;
+      else if (text[i] === ']') { depth--; if (depth === 0) { endIdx = i; break; } }
+    }
+    const arrStr = text.slice(startIdx + 'const QUESTIONS = '.length, endIdx + 1);
+    const fn = new Function('return ' + arrStr);
+    const qs = fn();
+
+    progress.textContent = `⏳ Enviando ${qs.length} perguntas...`;
+    let batch = writeBatch(db), count = 0, total = 0;
+
+    for (const q of qs) {
+      const ref = doc(collection(db, 'perguntas'));
+      batch.set(ref, { l:q.l, q:q.q, o:q.o, c:q.c, h:q.h, createdAt: new Date().toISOString() });
+      count++; total++;
+      if (count === 400) {
+        await batch.commit();
+        batch = writeBatch(db); count = 0;
+        progress.textContent = `⏳ ${total} enviadas...`;
+      }
+    }
+    if (count > 0) await batch.commit();
+    progress.textContent = `✅ ${total} perguntas migradas com sucesso!`;
+    toast(`✅ ${total} perguntas migradas!`, 'ok');
+  } catch(e) {
+    progress.textContent = '❌ Erro: ' + e.message;
+    btn.disabled = false;
+  }
+};
+
+// ── WORDLE JOGADORES ─────────────────────────────
+let editingWordleId = null;
+
+window.submitWordle = async function() {
+  const nome = document.getElementById('wNome').value.trim();
+  const emoji = document.getElementById('wEmoji').value.trim() || '⚽';
+  const posicao = document.getElementById('wPosicao').value;
+  const pais = document.getElementById('wPais').value.trim();
+  const decada = parseInt(document.getElementById('wDecada').value);
+  const periodo = document.getElementById('wPeriodo').value.trim();
+  const jogos = parseInt(document.getElementById('wJogos').value) || 0;
+  const gols = parseInt(document.getElementById('wGols').value) || 0;
+  const titulos = parseInt(document.getElementById('wTitulos').value) || 0;
+  const selecao = document.querySelector('input[name="wSel"]:checked')?.value === 'true';
+  const revelado = document.querySelector('input[name="wRev"]:checked')?.value === 'true';
+  const idolo = document.querySelector('input[name="wIdo"]:checked')?.value === 'true';
+  const desc = document.getElementById('wDesc').value.trim();
+
+  if (!nome) { toast('Nome obrigatório', 'err'); return; }
+  if (!pais) { toast('País obrigatório', 'err'); return; }
+  if (!periodo) { toast('Período obrigatório', 'err'); return; }
+  if (!desc) { toast('Descrição obrigatória', 'err'); return; }
+
+  const btn = document.getElementById('wSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = editingWordleId ? 'Atualizando...' : 'Salvando...';
+
+  const dados = { nome, emoji, posicao, pais, decada, periodo, jogos, gols, titulos, selecao, revelado, idolo, desc, updatedAt: new Date().toISOString() };
+
+  try {
+    if (editingWordleId) {
+      const { setDoc } = await import("https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js");
+      await setDoc(doc(db, 'wordle_jogadores', editingWordleId), dados, { merge: true });
+      toast('✅ Jogador atualizado!', 'ok');
+      editingWordleId = null;
+      btn.style.background = '';
+      document.getElementById('wFormTitle').textContent = '🔤 Novo Jogador do Wordle';
+    } else {
+      dados.createdAt = new Date().toISOString();
+      await addDoc(collection(db, 'wordle_jogadores'), dados);
+      toast('✅ Jogador salvo!', 'ok');
+    }
+    resetWordleForm();
+    loadWordle();
+  } catch(e) {
+    toast('Erro: ' + e.message, 'err');
+  }
+  btn.disabled = false;
+  btn.textContent = '💾 SALVAR JOGADOR';
+};
+
+function resetWordleForm() {
+  ['wNome','wEmoji','wPais','wPeriodo','wJogos','wGols','wTitulos','wDesc'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.querySelector('input[name="wSel"][value="true"]').checked = true;
+  document.querySelector('input[name="wRev"][value="true"]').checked = true;
+  document.querySelector('input[name="wIdo"][value="true"]').checked = true;
+}
+
+window.cancelEditWordle = function() {
+  editingWordleId = null;
+  document.getElementById('wSubmitBtn').textContent = '💾 SALVAR JOGADOR';
+  document.getElementById('wSubmitBtn').style.background = '';
+  document.getElementById('wFormTitle').textContent = '🔤 Novo Jogador do Wordle';
+  resetWordleForm();
+};
+
+async function loadWordle() {
+  const list = document.getElementById('wList');
+  const count = document.getElementById('wCount');
+  if (!list) return;
+  list.innerHTML = '<div class="loading-msg">⏳ Carregando...</div>';
+  try {
+    const snap = await getDocs(collection(db, 'wordle_jogadores'));
+    let jogadores = snap.docs.map(d => ({id: d.id, ...d.data()}));
+    jogadores.sort((a,b) => a.nome.localeCompare(b.nome));
+    count.textContent = `${jogadores.length} jogador${jogadores.length !== 1 ? 'es' : ''} cadastrado${jogadores.length !== 1 ? 's' : ''}`;
+
+    if (!jogadores.length) {
+      list.innerHTML = '<div class="loading-msg">Nenhum jogador cadastrado ainda</div>';
+      return;
+    }
+
+    list.innerHTML = jogadores.map(j => `
+      <div class="w-item">
+        <div style="font-size:28px;flex-shrink:0">${j.emoji || '⚽'}</div>
+        <div class="w-item-info">
+          <div class="w-item-name">${j.nome}</div>
+          <div class="w-item-meta">
+            ${j.posicao} · ${j.pais} · ${j.decada}s · ${j.periodo}<br>
+            ⚽ ${j.gols} gols · 🎮 ${j.jogos} jogos · 🏆 ${j.titulos} títulos<br>
+            ${j.selecao?'🇧🇷 Seleção':'🚫 Sem seleção'} · ${j.revelado?'✅ Revelado':'➡️ Contratado'} · ${j.idolo?'❤️ Ídolo':'👤 Jogador'}
+          </div>
+        </div>
+        <div class="w-item-actions">
+          <button class="ev-btn" onclick="editWordle('${j.id}')">✏️</button>
+          <button class="ev-btn del" onclick="deleteWordle('${j.id}', this)">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {
+    list.innerHTML = `<div class="loading-msg">Erro: ${e.message}</div>`;
+  }
+}
+
+window.editWordle = async function(id) {
+  try {
+    const snap = await getDocs(collection(db, 'wordle_jogadores'));
+    const d = snap.docs.find(x => x.id === id);
+    if (!d) { toast('Jogador não encontrado', 'err'); return; }
+    const j = d.data();
+
+    document.getElementById('wNome').value = j.nome || '';
+    document.getElementById('wEmoji').value = j.emoji || '';
+    document.getElementById('wPosicao').value = j.posicao || 'Goleiro';
+    document.getElementById('wPais').value = j.pais || '';
+    document.getElementById('wDecada').value = j.decada || 1990;
+    document.getElementById('wPeriodo').value = j.periodo || '';
+    document.getElementById('wJogos').value = j.jogos || 0;
+    document.getElementById('wGols').value = j.gols || 0;
+    document.getElementById('wTitulos').value = j.titulos || 0;
+    document.getElementById('wDesc').value = j.desc || '';
+
+    document.querySelector(`input[name="wSel"][value="${j.selecao}"]`).checked = true;
+    document.querySelector(`input[name="wRev"][value="${j.revelado}"]`).checked = true;
+    document.querySelector(`input[name="wIdo"][value="${j.idolo}"]`).checked = true;
+
+    editingWordleId = id;
+    const btn = document.getElementById('wSubmitBtn');
+    btn.textContent = '💾 ATUALIZAR JOGADOR';
+    btn.style.background = '#f59e0b';
+    document.getElementById('wFormTitle').textContent = '✏️ Editando: ' + j.nome;
+    document.getElementById('wNome').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast('✏️ Editando ' + j.nome, 'ok');
+  } catch(e) {
+    toast('Erro: ' + e.message, 'err');
+  }
+};
+
+window.migrateWordle = async function() {
+  const btn = document.getElementById('migrateWordleBtn');
+  const progress = document.getElementById('migrateWordleProgress');
+  btn.disabled = true;
+
+  try {
+    const existing = await getDocs(collection(db, 'wordle_jogadores'));
+    if (existing.size > 0) {
+      if (!confirm(`Já existem ${existing.size} jogadores no Firebase. Continuar vai DUPLICAR. Tem certeza?`)) {
+        btn.disabled = false;
+        return;
+      }
+    }
+
+    progress.textContent = '⏳ Buscando jogadores do index.html...';
+    const res = await fetch('index.html');
+    const text = await res.text();
+
+    const startMarker = 'const WORDLE_DB = [';
+    const startIdx = text.indexOf(startMarker);
+    if (startIdx === -1) {
+      progress.textContent = '❌ Não encontrou WORDLE_DB no index.html.';
+      btn.disabled = false;
+      return;
+    }
+
+    let depth = 0, endIdx = startIdx + startMarker.length - 1;
+    for (let i = endIdx; i < text.length; i++) {
+      if (text[i] === '[') depth++;
+      else if (text[i] === ']') { depth--; if (depth === 0) { endIdx = i; break; } }
+    }
+    const arrStr = text.slice(startIdx + 'const WORDLE_DB = '.length, endIdx + 1);
+    const fn = new Function('return ' + arrStr);
+    const jogadores = fn();
+
+    progress.textContent = `⏳ Enviando ${jogadores.length} jogadores...`;
+    let batch = writeBatch(db), count = 0, total = 0;
+
+    for (const j of jogadores) {
+      const ref = doc(collection(db, 'wordle_jogadores'));
+      batch.set(ref, { ...j, createdAt: new Date().toISOString() });
+      count++; total++;
+      if (count === 400) {
+        await batch.commit();
+        batch = writeBatch(db); count = 0;
+      }
+    }
+    if (count > 0) await batch.commit();
+    progress.textContent = `✅ ${total} jogadores migrados!`;
+    toast(`✅ ${total} jogadores migrados!`, 'ok');
+    loadWordle();
+  } catch(e) {
+    progress.textContent = '❌ Erro: ' + e.message;
+    btn.disabled = false;
+  }
+};
+
+window.deleteWordle = async function(id, btn) {
+  if (!confirm('Excluir este jogador do Wordle?')) return;
+  btn.disabled = true;
+  try {
+    await deleteDoc(doc(db, 'wordle_jogadores', id));
+    toast('Jogador excluído', 'ok');
+    loadWordle();
+  } catch(e) {
+    toast('Erro: ' + e.message, 'err');
+    btn.disabled = false;
+  }
+};
+
+// ── RELATOS ───────────────────────────────────────
+window.loadRelatos = async function() {
+  const lista = document.getElementById('relatosList');
+  const count = document.getElementById('relatosCount');
+  const filtro = document.getElementById('relatoFiltro')?.value || 'todos';
+  lista.innerHTML = '<div style="color:var(--txt3);padding:20px;text-align:center;font-size:13px">Carregando...</div>';
+
+  try {
+    const snap = await getDocs(query(collection(db, 'eventos'), orderBy('criadoEm', 'desc')));
+    const relatos = [];
+    snap.forEach(d => {
+      const r = d.data();
+      if (r.tipo === 'relato_erro') relatos.push({id: d.id, ...r});
+    });
+
+    const filtrados = filtro === 'todos' ? relatos
+      : relatos.filter(r => r.status === filtro);
+
+    const pendentes = relatos.filter(r => r.status === 'pendente').length;
+    count.innerHTML = `<span style="color:var(--txt3)">${relatos.length} relato(s) total</span>${pendentes > 0 ? ` &nbsp;·&nbsp; <span style="color:#ef4444;font-weight:700">${pendentes} pendente(s)</span>` : ' &nbsp;·&nbsp; <span style="color:var(--green)">Tudo resolvido ✓</span>'}`;
+
+    if (filtrados.length === 0) {
+      lista.innerHTML = '<div style="color:var(--txt3);padding:40px;text-align:center;font-size:13px;border:1px solid var(--border2);border-radius:8px">Nenhum relato encontrado.</div>';
+      return;
+    }
+
+    lista.innerHTML = filtrados.map(r => {
+      const data = r.criadoEm ? new Date(r.criadoEm).toLocaleString('pt-BR') : '—';
+      const resolvido = r.status === 'resolvido';
+      return `
+        <div style="background:var(--bg2);border:1px solid ${resolvido ? 'rgba(34,197,94,.25)' : 'rgba(239,68,68,.3)'};border-left:3px solid ${resolvido ? 'var(--green)' : '#ef4444'};border-radius:8px;padding:16px;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:12px">
+            <div style="font-size:11px;color:var(--txt3);letter-spacing:.5px;line-height:1.6">
+              <span>👤 ${r.usuario || 'Anônimo'}</span> &nbsp;·&nbsp;
+              <span>🕒 ${data}</span>
+              ${r.nivel ? ` &nbsp;·&nbsp; <span>Nível ${r.nivel}</span>` : ''}
+            </div>
+            <span style="font-size:11px;font-weight:700;letter-spacing:1px;white-space:nowrap;color:${resolvido ? 'var(--green)' : '#ef4444'}">${resolvido ? '✅ RESOLVIDO' : '⚠️ PENDENTE'}</span>
+          </div>
+          <div style="font-size:13px;color:var(--txt);margin-bottom:6px;line-height:1.6"><strong style="color:var(--txt2)">Pergunta:</strong> ${r.pergunta || '—'}</div>
+          <div style="font-size:12px;color:var(--txt2);margin-bottom:6px"><strong>Resposta marcada como correta:</strong> ${r.respostaCorreta || '—'}</div>
+          <div style="font-size:13px;color:#f59e0b;margin-bottom:${resolvido ? '0' : '12px'};padding:8px 10px;background:rgba(245,158,11,.08);border-radius:6px"><strong>Mensagem:</strong> ${r.mensagem || '—'}</div>
+          ${!resolvido ? `
+          <div style="display:flex;gap:8px">
+            <button onclick="resolverRelato('${r.id}')" style="flex:1;padding:9px;background:var(--green);color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer;font-weight:600;letter-spacing:1px">✅ MARCAR RESOLVIDO</button>
+            <button onclick="excluirRelato('${r.id}')" style="padding:9px 14px;background:transparent;border:1px solid rgba(239,68,68,.4);color:#ef4444;border-radius:6px;font-size:12px;cursor:pointer">🗑️</button>
+          </div>` : `
+          <div style="font-size:11px;color:var(--txt3);margin-top:8px">${r.resolvidoEm ? '✓ Resolvido em ' + new Date(r.resolvidoEm).toLocaleString('pt-BR') : ''}</div>`}
+        </div>`;
+    }).join('');
+  } catch(e) {
+    lista.innerHTML = `<div style="color:#ef4444;padding:20px;text-align:center;font-size:13px">Erro ao carregar: ${e.message}</div>`;
+  }
+};
+
+window.resolverRelato = async function(id) {
+  try {
+    await updateDoc(doc(db, 'eventos', id), { status: 'resolvido', resolvidoEm: new Date().toISOString() });
+    toast('✅ Marcado como resolvido!', 'ok');
+    loadRelatos();
+  } catch(e) {
+    toast('Erro: ' + e.message, 'err');
+  }
+};
+
+window.excluirRelato = async function(id) {
+  if (!confirm('Excluir este relato permanentemente?')) return;
+  try {
+    await deleteDoc(doc(db, 'eventos', id));
+    toast('Relato excluído', 'ok');
+    loadRelatos();
+  } catch(e) {
+    toast('Erro: ' + e.message, 'err');
+  }
+};
+
+// ── TOAST ─────────────────────────────────────────
+function toast(msg, type = 'ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast ${type} show`;
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+window.toast = toast;
+</script>
+</body>
+</html>
